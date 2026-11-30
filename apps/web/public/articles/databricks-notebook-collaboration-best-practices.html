@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Databricks notebook collaboration best practices | DE-Coded Lab</title>
-  <meta name="description" content="Databricks notebooks are more than just editors; they are live environments where multiple engineers often work simultaneously on data pipelines or machine learning models. Unlike local development, where code lives in isolation on a..." />
+  <meta name="description" content="Databricks notebooks are designed as a multi-user environment where team members can write code, run queries, and visualize data in the same space. This feature is powerful for fast-paced data engineering teams, but it requires a..." />
   <meta property="og:title" content="Databricks notebook collaboration best practices" />
-  <meta property="og:description" content="Databricks notebooks are more than just editors; they are live environments where multiple engineers often work simultaneously on data pipelines or machine learning models. Unlike local development, where code lives in isolation on a..." />
+  <meta property="og:description" content="Databricks notebooks are designed as a multi-user environment where team members can write code, run queries, and visualize data in the same space. This feature is powerful for fast-paced data engineering teams, but it requires a..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,68 +27,71 @@
       <p class="pill">Databricks</p>
       <h1>Databricks notebook collaboration best practices</h1>
       <div class="article-meta">
-        <span>Published: Nov 07, 2026</span>
+        <span>Published: Nov 30, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">Databricks notebooks are more than just editors; they are live environments where multiple engineers often work simultaneously on data pipelines or machine learning models. Unlike local development, where code lives in isolation on a...</p>
+      <p class="article-lead">Databricks notebooks are designed as a multi-user environment where team members can write code, run queries, and visualize data in the same space. This feature is powerful for fast-paced data engineering teams, but it requires a...</p>
       <div class="article-body">
-      <p>Databricks notebooks are more than just editors; they are live environments where multiple engineers often work simultaneously on data pipelines or machine learning models. Unlike local development, where code lives in isolation on a personal machine, Databricks promotes a workspace-first approach where transparency and real-time updates are the norm. Understanding how to navigate this shared space effectively ensures that team productivity remains high and the codebase remains stable.</p>
+      <p>Databricks notebooks are designed as a multi-user environment where team members can write code, run queries, and visualize data in the same space. This feature is powerful for fast-paced data engineering teams, but it requires a disciplined approach to keep projects organized. By following specific protocols, teams can avoid the friction of conflicting updates and ensure that their collaborative work remains scalable and readable.</p>
 <h2>Why it matters</h2>
-<p>Collaboration in a data environment presents unique challenges. Without established best practices, teams often face &quot;code collisions&quot; where one person&#x27;s changes accidentally overwrite another&#x27;s. Furthermore, because notebooks often execute against shared compute resources (clusters), unoptimized collaboration can lead to performance bottlenecks. Proper practices ensure that code is version-controlled, peer-reviewed, and documented, moving the workflow away from a &quot;scratchpad&quot; mentality and toward production-grade engineering.</p>
+<p>Collaboration in Databricks is not just about writing code together; it is about maintaining a single source of truth. Without best practices, teams often run into issues like &quot;code stomping,&quot; where one person&#x27;s changes overwrite another&#x27;s because they were working on the same cell. </p>
+<p>Furthermore, good collaboration practices ensure that code is peer-reviewed and version-controlled. This prevents broken pipelines from reaching production. By utilizing the built-in sharing features and integrating with external Git providers, teams can move from a &quot;sandbox&quot; mindset to a professional software development lifecycle.</p>
 <h2>Step-by-step walkthrough</h2>
-<h3>1. Leverage Databricks Repos (Git Integration)</h3>
-<p>The most important step for professional collaboration is moving notebooks out of the general &quot;Workspace&quot; folders and into <strong>Databricks Repos</strong>. This allows you to link your notebook to a Git provider like GitHub, GitLab, or Azure DevOps.</p>
+<h3>1. Set Up Workspace Permissions</h3>
+<p>Before starting a project, define who can do what. Databricks allows you to set permissions at the folder or notebook level.</p>
 <ul>
-<li>Create a new Repo in the Databricks sidebar.</li>
-<li>Create separate branches for features or bug fixes.</li>
-<li>Perform Pull Requests (PRs) in your Git provider for code reviews before merging into the main branch.</li>
+<li>Navigate to the notebook or folder.</li>
+<li>Click the <strong>Permission</strong> button at the top right.</li>
+<li>Assign roles: <strong>Can Read</strong> (view only), <strong>Can Run</strong> (execute but not edit), <strong>Can Edit</strong> (change code), and <strong>Can Manage</strong> (change permissions).</li>
+<li>Use Group-based permissions rather than individual user permissions to simplify management.</li>
 </ul>
-<h3>2. Use Built-in Commenting</h3>
-<p>Rather than leaving &quot;TODO&quot; comments inside code cells that might be forgotten, use the built-in Databricks comment feature.</p>
+<h3>2. Use Databricks Repos for Git Integration</h3>
+<p>While notebooks have a built-in &quot;Revision History,&quot; it is not a replacement for Git. For serious collaboration, use Databricks Repos.</p>
 <ul>
-<li>Highlight a piece of code and click the &quot;Comment&quot; icon on the right margin.</li>
-<li>Use the <strong>@</strong> symbol to tag a teammate; they will receive an email notification.</li>
-<li>Resolve threads once the discussion is finalized to keep the workspace clean.</li>
+<li>Connect your Databricks workspace to a provider like GitHub, GitLab, or Azure DevOps.</li>
+<li>Each developer should create their own branch from the Repos interface.</li>
+<li>Commit changes frequently with clear messages.</li>
+<li>Use Pull Requests (PRs) on your Git provider to merge changes into the main branch.</li>
 </ul>
-<h3>3. Parameterize with Widgets</h3>
-<p>When multiple people run the same notebook, they might need different inputs (e.g., different date ranges or file paths). Instead of manually changing variables in the code, use Databricks Widgets. This allows users to input values via a UI at the top of the notebook without altering the logic.</p>
+<h3>3. Leverage Real-time Comments</h3>
+<p>Instead of sending screenshots in Slack or Teams, use the built-in commenting system.</p>
+<ul>
+<li>Highlight a specific line of code.</li>
+<li>Click the <strong>Comment</strong> icon that appears in the margin.</li>
+<li>Use <code>@</code> to mention a teammate; they will receive an email notification with a link directly to that cell.</li>
+</ul>
+<h3>4. Organize with Widgets and Parameters</h3>
+<p>When sharing notebooks, avoid hardcoding values like file paths or dates. Use Databricks Widgets so your teammates can run your notebook with their own parameters without changing the actual code.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-# Create a text input widget for a file path
-dbutils.widgets.text(&quot;input_path&quot;, &quot;/mnt/data/raw_files&quot;)
+# Create a text widget for the environment name
+dbutils.widgets.text(&quot;environment&quot;, &quot;dev&quot;, &quot;Set Environment&quot;)
 
 # Access the value in your code
-current_path = dbutils.widgets.get(&quot;input_path&quot;)
-print(f&quot;Processing data from: {current_path}&quot;)
+env = dbutils.widgets.get(&quot;environment&quot;)
+print(f&quot;Running pipeline in {env} mode&quot;)
 </code></pre></div>
-<h3>4. Organize with Workspace Folders</h3>
-<p>Avoid saving everything in the &quot;Shared&quot; root folder. Establish a clear hierarchy:</p>
+<h3>5. Follow a Unified Naming Convention</h3>
+<p>Agreement on naming prevents the workspace from becoming a &quot;junkyard&quot; of notebooks titled <code>test_v1</code>, <code>test_v2_final</code>.</p>
 <ul>
-<li><strong>/Shared/Projects/[ProjectName]</strong>: For stable, collaborative project files.</li>
-<li><strong>/Users/[Email]</strong>: For personal drafts and experiments.</li>
-<li><strong>/Shared/Archive</strong>: For deprecated notebooks.</li>
-</ul>
-<h3>5. Managing Cluster Dependencies</h3>
-<p>In a collaborative environment, avoid using <code>%pip install</code> inside a notebook cell if possible, as this installs the library every time the notebook runs and affects the cluster environment for others. Instead:</p>
-<ul>
-<li>Install libraries at the <strong>Cluster level</strong> via the Compute UI.</li>
-<li>Use <strong>Environment YAML files</strong> if you are working within Databricks Repos to ensure everyone has the same dependencies.</li>
+<li>Use prefixes for notebook types: <code>ETL_</code>, <code>ML_</code>, or <code>UTIL_</code>.</li>
+<li>Organize folders by project or squad name rather than by individual user names.</li>
 </ul>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong>Hardcoding Secrets:</strong> Never type passwords or API keys directly into a notebook. If a teammate clones your notebook, they see your credentials. Use <code>dbutils.secrets.get()</code> instead.</li>
-<li><strong>Simultaneous Editing of the Same Cell:</strong> While Databricks supports real-time co-authoring, editing the exact same code block at the same time can lead to &quot;lost updates.&quot; Communicate with your team or work on different cells.</li>
-<li><strong>Ignoring Revision History:</strong> If you accidentally delete a cell or logic, don&#x27;t panic. Use the <strong>Revision History</strong> button (top right) to compare versions and restore previous states.</li>
-<li><strong>Large Notebooks:</strong> Avoid creating notebooks with hundreds of cells. This makes collaboration difficult. Break logic into smaller, modular notebooks and use <code>%run ./OtherNotebook</code> or Python modules to link them.</li>
+<li><strong>Working in the same cell simultaneously:</strong> While Databricks allows multi-player editing, two people typing in the same cell at once often results in lost logic or syntax errors. Work in different cells or different notebooks via Git branches.</li>
+<li><strong>Neglecting to clear state:</strong> Before sharing a notebook or committing it, clear the cell outputs. Large data visualizations or tables saved in the notebook metadata can make the file heavy and slow to load.</li>
+<li><strong>Storing secrets in plain text:</strong> Never hardcode passwords or API keys in a shared notebook. Use <strong>Databricks Secrets</strong> and call them using <code>dbutils.secrets.get()</code>.</li>
+<li><strong>Ignoring the &#x27;Shared&#x27; folder:</strong> If you put everything in the <code>Shared</code> folder without sub-folders, it becomes impossible to find specific files. Use a logical directory tree.</li>
 </ul>
 <h2>Practice task</h2>
-<p>To get comfortable with collaborative tools, try the following exercise:</p>
+<p>To get comfortable with these collaborative features, try the following exercise with a teammate:</p>
 <ul>
 <li>Create a new notebook in your personal folder.</li>
-<li>Add a widget at the top of the notebook that accepts a &quot;Username&quot; string.</li>
-<li>Write a cell that prints a greeting using that widget&#x27;s value.</li>
-<li>Click the &quot;Comment&quot; icon on your print statement and tag a colleague (or yourself) asking for a code review.</li>
-<li>Open the <strong>Revision History</strong> and see how your notebook state was saved after these changes.</li>
+<li>Share the notebook with a colleague and grant them <strong>Can Edit</strong> permissions.</li>
+<li>Create a <strong>Text Widget</strong> at the top of the notebook.</li>
+<li>Have your colleague add a <strong>Comment</strong> to a specific cell asking for a code change.</li>
+<li>Resolve the comment and then move the notebook into a <strong>Databricks Repo</strong> folder to practice committing it to a Git branch.</li>
 </ul>
       </div>
       <footer class="article-footer">
