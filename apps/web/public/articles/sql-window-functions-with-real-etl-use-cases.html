@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SQL Window Functions with Real ETL Use Cases | DE-Coded Lab</title>
-  <meta name="description" content="SQL window functions are often the bridge between being a beginner and an intermediate data professional. Unlike standard aggregate functions that collapse multiple rows into a single result, window functions allow you to perform..." />
+  <meta name="description" content="SQL window functions are a powerful feature in the data engineer&#x27;s toolkit, allowing you to perform calculations across a set of table rows that are related to the current row. Unlike regular aggregate functions, which group multiple rows..." />
   <meta property="og:title" content="SQL Window Functions with Real ETL Use Cases" />
-  <meta property="og:description" content="SQL window functions are often the bridge between being a beginner and an intermediate data professional. Unlike standard aggregate functions that collapse multiple rows into a single result, window functions allow you to perform..." />
+  <meta property="og:description" content="SQL window functions are a powerful feature in the data engineer&#x27;s toolkit, allowing you to perform calculations across a set of table rows that are related to the current row. Unlike regular aggregate functions, which group multiple rows..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,53 +27,44 @@
       <p class="pill">Programming Basics</p>
       <h1>SQL Window Functions with Real ETL Use Cases</h1>
       <div class="article-meta">
-        <span>Published: Nov 26, 2026</span>
+        <span>Published: Dec 10, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">SQL window functions are often the bridge between being a beginner and an intermediate data professional. Unlike standard aggregate functions that collapse multiple rows into a single result, window functions allow you to perform...</p>
+      <p class="article-lead">SQL window functions are a powerful feature in the data engineer&#x27;s toolkit, allowing you to perform calculations across a set of table rows that are related to the current row. Unlike regular aggregate functions, which group multiple rows...</p>
       <div class="article-body">
-      <p>SQL window functions are often the bridge between being a beginner and an intermediate data professional. Unlike standard aggregate functions that collapse multiple rows into a single result, window functions allow you to perform calculations across a set of table rows that are somehow related to the current row. In the world of Extract, Transform, Load (ETL), these functions are indispensable for cleaning data, deduplicating records, and generating analytical insights during the transformation phase without losing the granularity of the original dataset.</p>
-<h2>Why Window Functions Matter in ETL</h2>
-<p>In a typical ETL pipeline, the &quot;Transform&quot; stage is where raw data is turned into actionable information. Standard SQL techniques like <code>GROUP BY</code> are useful, but they discard individual row data. Window functions provide three major advantages:</p>
-<ul>
-<li><strong>Data Deduplication:</strong> When loading data from multiple sources, you often find duplicate records. Window functions like <code>ROW_NUMBER()</code> help you identify and remove them based on timestamps.</li>
-<li><strong>Performance:</strong> They replace complex self-joins. A self-join requires the database to scan the table twice, whereas a window function can often achieve the same result in a single pass.</li>
-<li><strong>Complex Analytics:</strong> Tasks such as calculating a 7-day rolling average or identifying the &quot;previous&quot; value in a sequence (like a user&#x27;s previous page view) are nearly impossible without window functions.</li>
-</ul>
-<h2>Step-by-Step Walkthrough</h2>
-<p>To use a window function, you need the <code>OVER()</code> clause. This clause defines the &quot;window&quot; of rows the function will look at.</p>
-<h3>1. The OVER() Clause</h3>
-<p>This is the foundation. It tells the database: &quot;Run this function across these specific rows.&quot; If you leave it empty, the window is the entire dataset.</p>
-<h3>2. PARTITION BY</h3>
-<p>Think of this as the <code>GROUP BY</code> of window functions. It divides the result set into partitions. For example, if you want to rank sales, you might partition by <code>Region</code> so that the ranking restarts for every new location.</p>
-<h3>3. ORDER BY</h3>
-<p>Within each partition, you usually need to define a sequence. If you are calculating a running total of revenue, you must tell SQL to order the rows by <code>Transaction_Date</code>.</p>
-<h3>4. Real-World Example: Removing Duplicates</h3>
-<p>In ETL, you might receive multiple updates for the same Order ID. To keep only the most recent one, you can use the following logic:</p>
+      <p>SQL window functions are a powerful feature in the data engineer&#x27;s toolkit, allowing you to perform calculations across a set of table rows that are related to the current row. Unlike regular aggregate functions, which group multiple rows into a single output row, window functions keep each row distinct while appending the calculated value. This unique behavior makes them indispensable for data transformation tasks where context matters, such as calculating growth or identifying specific records within a subset of data.</p>
+<h2>Why it matters in ETL</h2>
+<p>In the world of Extract, Transform, Load (ETL), data is rarely perfect or ready for analysis immediately. Window functions solve complex logic problems that would otherwise require nested subqueries or inefficient self-joins.</p>
+<p>For example, when processing streaming data, you might encounter duplicate records with different timestamps. A window function can help you pick only the most recent entry. In financial reporting, you often need to calculate running totals or moving averages to see trends. Using window functions in your transformation layer ensures your pipelines remain performant and your code remains readable for other developers on the team.</p>
+<h2>Step-by-step walkthrough</h2>
+<p>To master window functions, you need to understand the three main components of the syntax: the function itself, the partition, and the order.</p>
+<h3>1. The Core Syntax</h3>
+<p>Every window function uses the OVER() clause. This tells the database to treat the calculation as a window operation rather than a standard aggregation.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-sql">
-SELECT order_id, status, updated_at
-FROM (
-    SELECT 
-        order_id, 
-        status, 
-        updated_at,
-        ROW_NUMBER() OVER(PARTITION BY order_id ORDER BY updated_at DESC) as row_num
-    FROM raw_orders_table
-) ranked_data
-WHERE row_num = 1;
+SELECT 
+    transaction_id, 
+    amount,
+    SUM(amount) OVER(PARTITION BY user_id ORDER BY transaction_date) as running_total
+FROM sales_data;
 </code></pre></div>
-<p>In this example, the <code>PARTITION BY order_id</code> ensures each order is treated as its own group, and <code>ORDER BY updated_at DESC</code> puts the newest record at the top (row number 1).</p>
-<h2>Common Mistakes</h2>
+<h3>2. PARTITION BY: Defining the Groups</h3>
+<p>Think of PARTITION BY as a &quot;GROUP BY&quot; that doesn&#x27;t hide rows. It divides the result set into buckets. If you are analyzing a sales table, partitioning by <code>store_id</code> ensures the calculations reset for every new store.</p>
+<h3>3. ORDER BY: Setting the Sequence</h3>
+<p>Within each partition, the ORDER BY clause determines the sequence in which the calculation is applied. This is critical for functions like <code>ROW_NUMBER()</code> or <code>RANK()</code>, where the position of the row dictates the result.</p>
+<h3>4. Real ETL Use Case: Deduplication</h3>
+<p>A common ETL task is removing duplicates. Suppose you have a table where the same order was ingested multiple times due to a system glitch. You only want the record with the latest <code>updated_at</code> timestamp.</p>
 <ul>
-<li><strong>Confusing RANK() vs. ROW_NUMBER():</strong> <code>ROW_NUMBER()</code> always gives a unique number (1, 2, 3). <code>RANK()</code> will give the same number to tied values (1, 2, 2, 4), which can lead to unexpected results if your ETL logic expects a single &quot;winner.&quot;</li>
-<li><strong>Forgetting the ORDER BY:</strong> Many window functions, like <code>LEAD()</code> or <code>LAG()</code>, require a logical order. Without it, the &quot;previous&quot; or &quot;next&quot; row becomes random based on how the database stored the data.</li>
-<li><strong>Filtering in the same query:</strong> You cannot use window function results in a <code>WHERE</code> clause of the same query block (e.g., <code>WHERE row_num = 1</code>). You must use a Subquery or a Common Table Expression (CTE) to filter the results, as shown in the example above.</li>
+<li>First, use <code>ROW_NUMBER()</code> partitioned by the <code>order_id</code> and ordered by <code>updated_at DESC</code>.</li>
+<li>This assigns &quot;1&quot; to the most recent record for every order.</li>
+<li>Finally, filter the results in a subquery or a CTE (Common Table Expression) to only keep rows where the row number is 1.</li>
 </ul>
-<h2>Practice Task</h2>
-<p>Imagine you have a table called <code>monthly_revenue</code> with columns <code>month</code> and <code>revenue</code>. </p>
-<p><strong>The Challenge:</strong> Write a query that shows each month&#x27;s revenue alongside the revenue from the previous month (to calculate growth). </p>
-<p><strong>Hint:</strong> Use the <code>LAG()</code> function. This function &quot;looks back&quot; at a previous row based on the order you specify. Try to write this using a CTE for better readability!</p>
+<h2>Common mistakes</h2>
+<p>One frequent error is forgetting that window functions are executed after the WHERE clause. If you try to filter by a window function result in the same SELECT statement, the database will return an error. You must wrap the query in a subquery or CTE to filter by those calculated values.</p>
+<p>Another common pitfall is the difference between <code>RANK()</code> and <code>DENSE_RANK()</code>. If two rows have the same value, <code>RANK()</code> will skip the next number in the sequence (e.g., 1, 2, 2, 4), whereas <code>DENSE_RANK()</code> will not skip (e.g., 1, 2, 2, 3). Choosing the wrong one can lead to &quot;missing&quot; data in reports.</p>
+<h2>One practice task</h2>
+<p>Imagine you have a table named <code>employee_salaries</code> with columns <code>department</code>, <code>employee_name</code>, and <code>salary</code>. Your task is to write a query that shows each employee&#x27;s name and salary, alongside the average salary of their specific department.</p>
+<p><strong>Goal:</strong> Use the <code>AVG()</code> function with the <code>OVER()</code> clause to see how an individual&#x27;s pay compares to their peers without losing the individual row data.</p>
       </div>
       <footer class="article-footer">
         <a class="link-button" href="/de_coded_data_engineering/index.html">Explore more tutorials &rarr;</a>
