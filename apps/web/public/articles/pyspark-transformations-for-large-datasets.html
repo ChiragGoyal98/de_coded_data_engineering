@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PySpark Transformations for Large Datasets | DE-Coded Lab</title>
-  <meta name="description" content="Python is a fantastic language for data analysis, but standard libraries like Pandas struggle when datasets grow into the hundreds of gigabytes or terabytes. This is where PySpark becomes essential. At its heart, PySpark uses..." />
+  <meta name="description" content="Working with datasets that span gigabytes or terabytes requires more than just a standard laptop and a basic script. PySpark, the Python API for Apache Spark, is designed to handle this scale by distributing data across multiple computers..." />
   <meta property="og:title" content="PySpark Transformations for Large Datasets" />
-  <meta property="og:description" content="Python is a fantastic language for data analysis, but standard libraries like Pandas struggle when datasets grow into the hundreds of gigabytes or terabytes. This is where PySpark becomes essential. At its heart, PySpark uses..." />
+  <meta property="og:description" content="Working with datasets that span gigabytes or terabytes requires more than just a standard laptop and a basic script. PySpark, the Python API for Apache Spark, is designed to handle this scale by distributing data across multiple computers..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,60 +27,70 @@
       <p class="pill">Programming Basics</p>
       <h1>PySpark Transformations for Large Datasets</h1>
       <div class="article-meta">
-        <span>Published: Nov 22, 2026</span>
+        <span>Published: Dec 11, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">Python is a fantastic language for data analysis, but standard libraries like Pandas struggle when datasets grow into the hundreds of gigabytes or terabytes. This is where PySpark becomes essential. At its heart, PySpark uses...</p>
+      <p class="article-lead">Working with datasets that span gigabytes or terabytes requires more than just a standard laptop and a basic script. PySpark, the Python API for Apache Spark, is designed to handle this scale by distributing data across multiple computers...</p>
       <div class="article-body">
-      <p>Python is a fantastic language for data analysis, but standard libraries like Pandas struggle when datasets grow into the hundreds of gigabytes or terabytes. This is where PySpark becomes essential. At its heart, PySpark uses transformations to define how data should be modified, filtered, or aggregated across a cluster of computers. Instead of changing data in place, these operations create a roadmap of instructions that Spark follows only when necessary.</p>
+      <p>Working with datasets that span gigabytes or terabytes requires more than just a standard laptop and a basic script. PySpark, the Python API for Apache Spark, is designed to handle this scale by distributing data across multiple computers in a cluster. At the heart of PySpark are transformations, which are operations that describe how to change data from one state to another without immediately executing those changes. This approach allows the system to optimize the entire processing plan before the heavy lifting begins.</p>
 <h2>Why it matters</h2>
-<p>Understanding transformations is the key to writing efficient big data pipelines. Unlike standard Python functions that execute immediately, PySpark transformations are &quot;lazy.&quot; This means Spark doesn&#x27;t actually process any data until you ask for a result (an Action).</p>
-<p>This lazy evaluation allows Spark to look at your entire sequence of transformations and optimize them. For example, if you filter a dataset and then select only two columns, Spark can combine these steps to avoid reading unnecessary data from the disk. By mastering transformations, you can reduce execution time from hours to minutes and significantly lower cloud computing costs.</p>
+<p>When you use traditional libraries like Pandas, the data is loaded into your computer&#x27;s RAM. If the dataset is larger than your available memory, the system crashes. PySpark solves this by splitting data into smaller chunks called partitions.</p>
+<p>Transformations are essential because they allow PySpark to follow a concept called lazy evaluation. Instead of calculating every step immediately, PySpark records these steps in a Directed Acyclic Graph (DAG). This means it can find the most efficient way to process your data, reducing unnecessary movement of data across the network, which is the most expensive part of big data computing.</p>
 <h2>Step-by-step walkthrough</h2>
-<p>PySpark transformations are categorized into two types: Narrow and Wide. Understanding the difference is crucial for performance.</p>
+<p>To master PySpark, you must understand the two types of transformations: Narrow and Wide.</p>
 <h3>1. Narrow Transformations</h3>
-<p>In a narrow transformation, all the data required to compute a single partition resides in a single partition of the parent dataset. No data needs to be moved across the network between different computers (nodes).</p>
+<p>In a narrow transformation, all the data required to calculate the result for a single partition resides in that same partition. No data needs to be moved between different computers in the cluster.</p>
 <ul>
 <li><strong>filter()</strong>: Picks rows based on a condition.</li>
-<li><strong>select()</strong>: Projects specific columns.</li>
+<li><strong>select()</strong>: Chooses specific columns.</li>
 <li><strong>map()</strong>: Applies a function to every individual element.</li>
 </ul>
 <h3>2. Wide Transformations</h3>
-<p>Wide transformations are more complex. They require data to be &quot;shuffled&quot; across the network because the data needed to calculate a result might live in many different partitions.</p>
+<p>Wide transformations are more complex because they require data from other partitions to complete the operation. This process is called &quot;shuffling.&quot; Because data must travel across the network, these are slower and more resource-intensive.</p>
 <ul>
-<li><strong>groupBy()</strong>: Collects data based on a key (e.g., finding average sales by city).</li>
-<li><strong>orderBy()</strong>: Sorts the entire dataset across all nodes.</li>
-<li><strong>join()</strong>: Combines two different datasets based on a common column.</li>
+<li><strong>groupBy()</strong>: Groups rows that have the same values in specified columns.</li>
+<li><strong>orderBy()</strong>: Sorts the data across the entire cluster.</li>
+<li><strong>distinct()</strong>: Removes duplicate rows by comparing data across all partitions.</li>
 </ul>
-<h3>3. Implementing a Basic Transformation</h3>
-<p>To use these, you typically start with a SparkSession, load a DataFrame, and chain your operations together.</p>
+<h3>3. Implementing Transformations</h3>
+<p>Here is a short example showing how to combine these transformations to process a simulated dataset of website logs.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
 from pyspark.sql import SparkSession
 
-# Initialize Spark
-spark = SparkSession.builder.appName(&quot;DE-Coded-Tutorial&quot;).getOrCreate()
+# Initialize Spark Session
+spark = SparkSession.builder.appName(&quot;DE-CodedLabTutorial&quot;).getOrCreate()
 
-# Load data
-df = spark.read.csv(&quot;large_sales_data.csv&quot;, header=True, inferSchema=True)
+# Load a dataset
+df = spark.read.csv(&quot;web_logs.csv&quot;, header=True, inferSchema=True)
 
-# Chain transformations: Filter for high value sales and select specific columns
-# Note: No data is processed yet due to lazy evaluation
-refined_df = df.filter(df[&quot;amount&quot;] &gt; 1000).select(&quot;customer_id&quot;, &quot;amount&quot;, &quot;city&quot;)
+# Apply Transformations
+# 1. Filter (Narrow): Get only &#x27;GET&#x27; requests
+# 2. Select (Narrow): Keep only &#x27;user_id&#x27; and &#x27;timestamp&#x27;
+# 3. GroupBy (Wide): Count requests per user
+processed_df = df.filter(df.method == &quot;GET&quot;) \
+                 .select(&quot;user_id&quot;, &quot;timestamp&quot;) \
+                 .groupBy(&quot;user_id&quot;) \
+                 .count()
 
-# Show the result (This is an &#x27;Action&#x27; which triggers the transformations)
-refined_df.show()
+# Show is an &#x27;Action&#x27;, which triggers the transformations above
+processed_df.show()
 </code></pre></div>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong>Forgetting Lazy Evaluation</strong>: Beginners often write dozens of transformations and wonder why their computer isn&#x27;t doing anything. Remember: nothing happens until you call an &quot;Action&quot; like <code>.show()</code>, <code>.count()</code>, or <code>.save()</code>.</li>
-<li><strong>Over-using Shuffles</strong>: Wide transformations (like <code>groupBy</code>) are expensive. If you can filter your data down to a smaller size <em>before</em> grouping it, your code will run much faster.</li>
-<li><strong>Using Python Loops</strong>: Never use a <code>for</code> loop to iterate over rows in a PySpark DataFrame. This forces Spark to act like standard Python, losing all the benefits of parallel processing. Always use built-in functions.</li>
+<li><strong>Forgetting Lazy Evaluation</strong>: Beginners often expect errors to appear the moment they write a transformation. However, if your logic is wrong (like referencing a column that doesn&#x27;t exist), PySpark might not throw an error until you call an &quot;Action&quot; like <code>show()</code> or <code>collect()</code>.</li>
+<li><strong>Using collect() on large data</strong>: The <code>collect()</code> function pulls all the data from the cluster into your local machine&#x27;s memory. If the dataset is 100GB, your local machine will crash instantly. Use <code>take(n)</code> or <code>limit(n)</code> instead.</li>
+<li><strong>Unnecessary Shuffling</strong>: Using wide transformations like <code>groupBy</code> or <code>orderBy</code> too early in your script can slow down performance. Always try to <code>filter</code> out unnecessary data first to minimize the amount of data being shuffled.</li>
 </ul>
 <h2>One practice task</h2>
-<p>Imagine you have a dataset of &quot;User Logs&quot; with three columns: <code>user_id</code>, <code>action</code> (e.g., &#x27;login&#x27;, &#x27;click&#x27;, &#x27;logout&#x27;), and <code>timestamp</code>. </p>
-<p><strong>Your Task:</strong> Write a PySpark script that filters the dataset to only include &#x27;click&#x27; actions and then counts how many clicks each <code>user_id</code> performed. </p>
-<p><em>Hint: Use <code>.filter()</code> for the first step and <code>.groupBy(&quot;user_id&quot;).count()</code> for the second.</em></p>
+<p>Suppose you have a dataset of &quot;Store Transactions&quot; with columns: <code>transaction_id</code>, <code>store_id</code>, <code>amount</code>, and <code>category</code>. </p>
+<p><strong>Task</strong>: Write a PySpark script logic that:</p>
+<ul>
+<li>Filters the data to only include transactions where the <code>amount</code> is greater than 50.</li>
+<li>Selects only the <code>store_id</code> and <code>amount</code> columns.</li>
+<li>Groups the data by <code>store_id</code> to find the total sum of transactions per store. </li>
+</ul>
+<p>Identify which of these steps are Narrow transformations and which are Wide transformations.</p>
       </div>
       <footer class="article-footer">
         <a class="link-button" href="/de_coded_data_engineering/index.html">Explore more tutorials &rarr;</a>
