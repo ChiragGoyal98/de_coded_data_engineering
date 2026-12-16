@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Python OOP for Data Engineers | DE-Coded Lab</title>
-  <meta name="description" content="Object-Oriented Programming (OOP) is a programming paradigm that organizes code into reusable structures called classes and objects. For someone starting in data engineering, transitioning from writing simple scripts to using OOP is a..." />
+  <meta name="description" content="Python is the primary language for many data engineering workflows, from building ETL pipelines to orchestrating complex cloud infrastructures. While it is easy to start writing procedural scripts where code runs from top to bottom, moving..." />
   <meta property="og:title" content="Python OOP for Data Engineers" />
-  <meta property="og:description" content="Object-Oriented Programming (OOP) is a programming paradigm that organizes code into reusable structures called classes and objects. For someone starting in data engineering, transitioning from writing simple scripts to using OOP is a..." />
+  <meta property="og:description" content="Python is the primary language for many data engineering workflows, from building ETL pipelines to orchestrating complex cloud infrastructures. While it is easy to start writing procedural scripts where code runs from top to bottom, moving..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,83 +27,81 @@
       <p class="pill">Programming Basics</p>
       <h1>Python OOP for Data Engineers</h1>
       <div class="article-meta">
-        <span>Published: Nov 28, 2026</span>
+        <span>Published: Dec 16, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">Object-Oriented Programming (OOP) is a programming paradigm that organizes code into reusable structures called classes and objects. For someone starting in data engineering, transitioning from writing simple scripts to using OOP is a...</p>
+      <p class="article-lead">Python is the primary language for many data engineering workflows, from building ETL pipelines to orchestrating complex cloud infrastructures. While it is easy to start writing procedural scripts where code runs from top to bottom, moving...</p>
       <div class="article-body">
-      <p>Object-Oriented Programming (OOP) is a programming paradigm that organizes code into reusable structures called classes and objects. For someone starting in data engineering, transitioning from writing simple scripts to using OOP is a major milestone. Instead of writing a long list of instructions that run from top to bottom, you create &quot;blueprints&quot; that represent real-world entities or processes. This logical grouping of data and functions helps manage the complexity of modern data pipelines.</p>
-<h2>Why it matters for Data Engineers</h2>
-<p>Data engineering is rarely about one-off tasks. You are often building systems that need to be maintained, scaled, and updated. OOP is essential for several reasons:</p>
+      <p>Python is the primary language for many data engineering workflows, from building ETL pipelines to orchestrating complex cloud infrastructures. While it is easy to start writing procedural scripts where code runs from top to bottom, moving toward Object-Oriented Programming (OOP) is a crucial step for long-term project success. OOP is a programming paradigm based on the concept of &quot;objects,&quot; which can contain data and code to manipulate that data. Instead of writing isolated functions, you group related logic into blueprints called classes.</p>
+<h2>Why it Matters for Data Engineers</h2>
+<p>In data engineering, you often interact with various external systems like databases, APIs, and cloud storage. OOP provides several advantages when managing these connections:</p>
 <ul>
-<li><strong>Modularity</strong>: You can separate your database logic from your transformation logic, making it easier to debug specific parts of a pipeline.</li>
-<li><strong>Reusability</strong>: If you have five different APIs to scrape, you can build one base &quot;Scraper&quot; class and extend it for each specific source rather than rewriting the same connection logic five times.</li>
-<li><strong>Maintainability</strong>: When a database password logic changes, you only update it in one class rather than hunting through dozens of scripts.</li>
-<li><strong>Abstraction</strong>: You can hide complex implementation details. A user of your code only needs to know how to call a <code>save()</code> method, not how the underlying logic handles batches or retry attempts.</li>
+<li><strong>Reusability</strong>: You can write a single class for a database connection and reuse it across dozens of different ingestion scripts.</li>
+<li><strong>Maintainability</strong>: If an API authentication method changes, you only need to update the code in one class rather than hunting through multiple scripts.</li>
+<li><strong>State Management</strong>: Objects allow you to keep track of the &quot;state&quot; of a process, such as whether a database connection is currently open or how many rows have been processed.</li>
+<li><strong>Abstraction</strong>: You can hide complex logic (like retry mechanisms or error handling) inside a class, allowing other users to interact with a simple method call.</li>
 </ul>
-<h2>Step-by-step walkthrough</h2>
-<h3>1. Defining a Class and Object</h3>
-<p>A class is the blueprint (like a schematic for a house), while an object is the actual instance (the house itself). In Python, we use the <code>class</code> keyword.</p>
+<h2>Step-by-Step Walkthrough</h2>
+<p>To understand OOP, let&#x27;s build a simple data pipeline component: a CSV Processor.</p>
+<h3>1. Defining the Class</h3>
+<p>The class acts as the blueprint. By convention, Python classes use PascalCase.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-class DataPipeline:
+class CSVProcessor:
     pass
-
-# Creating an instance (object)
-my_pipeline = DataPipeline()
 </code></pre></div>
-<h3>2. The <strong>init</strong> Method and Attributes</h3>
-<p>To make a class useful, it needs to store data. We use the <code>__init__</code> method to initialize the object&#x27;s attributes. In data engineering, this is often where you store connection strings or file paths.</p>
+<h3>2. The Constructor (<code>__init__</code>)</h3>
+<p>The <code>__init__</code> method is a special function that runs automatically when you create a new object. It is used to initialize the object&#x27;s attributes.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-class DatabaseConnector:
-    def __init__(self, db_type, host):
-        self.db_type = db_type  # Attribute
-        self.host = host        # Attribute
-
-pg_conn = DatabaseConnector(&quot;PostgreSQL&quot;, &quot;localhost&quot;)
-print(pg_conn.db_type)
+class CSVProcessor:
+    def __init__(self, file_path):
+        self.file_path = file_path  # This is an instance attribute
+        self.data = None
 </code></pre></div>
-<h3>3. Adding Methods (Behavior)</h3>
-<p>Methods are functions defined inside a class. They represent the actions an object can take. For a data engineer, a method might be <code>connect()</code>, <code>extract()</code>, or <code>load()</code>.</p>
+<h3>3. Adding Methods</h3>
+<p>Methods are functions defined inside a class that describe the &quot;behavior&quot; of the object. For a data engineer, these might be tasks like loading, transforming, or saving data.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-class DataFile:
-    def __init__(self, filename):
-        self.filename = filename
+import pandas as pd
 
-    def get_extension(self):
-        return self.filename.split(&#x27;.&#x27;)[-1]
+class CSVProcessor:
+    def __init__(self, file_path):
+        self.file_path = file_path
+        self.data = None
 
-raw_data = DataFile(&quot;users_2023.csv&quot;)
-print(raw_data.get_extension()) # Output: csv
+    def load_data(self):
+        print(f&quot;Loading data from {self.file_path}&quot;)
+        self.data = pd.read_csv(self.file_path)
+
+    def get_row_count(self):
+        if self.data is not None:
+            return len(self.data)
+        return 0
 </code></pre></div>
-<h3>4. Inheritance</h3>
-<p>Inheritance allows one class to take on the attributes and methods of another. This is powerful for creating specialized tools. You might have a generic <code>Extractor</code> class and specialized <code>S3Extractor</code> or <code>ApiExtractor</code> classes that inherit from it.</p>
+<h3>4. Creating an Instance</h3>
+<p>To use the class, you &quot;instantiate&quot; it. This creates an object based on your blueprint.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-class BaseExtractor:
-    def log_status(self):
-        print(&quot;Extraction started...&quot;)
+# Create the object
+my_processor = CSVProcessor(&quot;sales_data.csv&quot;)
 
-class GoogleDriveExtractor(BaseExtractor):
-    def download_file(self, file_id):
-        self.log_status()
-        print(f&quot;Downloading {file_id} from Google Drive&quot;)
-
-gd_tool = GoogleDriveExtractor()
-gd_tool.download_file(&quot;12345&quot;) # It has access to log_status()
+# Use the methods
+my_processor.load_data()
+print(f&quot;Rows processed: {my_processor.get_row_count()}&quot;)
 </code></pre></div>
-<h2>Common mistakes</h2>
+<h2>Common Mistakes</h2>
 <ul>
-<li><strong>Forgetting &#x27;self&#x27;</strong>: In Python, every method inside a class must take <code>self</code> as its first argument. Forgetting this will result in a <code>TypeError</code>.</li>
-<li><strong>Using Class Variables incorrectly</strong>: If you define a variable outside the <code>__init__</code> method, it is shared by all instances of the class. This can lead to data leaks between different pipeline runs if you aren&#x27;t careful.</li>
-<li><strong>Over-engineering</strong>: Not every script needs to be a class. If you are just doing a quick one-time data fix, a simple function is often better. Use OOP when you see patterns or need to manage state.</li>
+<li><strong>Misusing &#x27;self&#x27;</strong>: The first argument of any method in a class must be <code>self</code>. It represents the specific instance of the object. Forgetting it will cause a TypeError.</li>
+<li><strong>Over-engineering</strong>: Not every script needs to be a class. If you are just writing a five-line transformation, a simple function is often better than a complex class structure.</li>
+<li><strong>Class vs. Instance Variables</strong>: Beginners often define variables at the class level (outside <code>__init__</code>) by mistake. This makes the data shared across every object of that class, which can lead to data leaks between different pipeline runs.</li>
+<li><strong>Hardcoding values</strong>: Avoid hardcoding connection strings or file paths inside the class. Pass them as arguments during initialization to keep your code flexible.</li>
 </ul>
-<h2>Practice task</h2>
-<p>Create a class called <code>DataTransformer</code>. </p>
+<h2>Practice Task</h2>
+<p>To practice your OOP skills, create a class named <code>DatabaseConnector</code>.</p>
 <ul>
-<li>Initialize it with a list of numbers. </li>
-<li>Add a method called <code>multiply_by</code> that takes a factor as an argument and returns a new list where every number from the original list is multiplied by that factor.</li>
+<li>The <code>__init__</code> method should take <code>db_name</code> and <code>user</code> as arguments.</li>
+<li>Create a method called <code>connect()</code> that prints &quot;Connecting [user] to [db_name]...&quot;.</li>
+<li>Create a method called <code>execute_query(query)</code> that prints &quot;Executing: [query]&quot;.</li>
+<li>Instantiate the class and call both methods to ensure they work correctly.</li>
 </ul>
-<p><strong>Hint:</strong> You will need to use a list comprehension or a loop inside your method to process the numbers stored in <code>self.data</code>.</p>
       </div>
       <footer class="article-footer">
         <a class="link-button" href="/de_coded_data_engineering/index.html">Explore more tutorials &rarr;</a>
