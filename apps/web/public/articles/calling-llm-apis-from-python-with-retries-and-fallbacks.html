@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calling LLM APIs from Python with retries and fallbacks | DE-Coded Lab</title>
-  <meta name="description" content="Interacting with Large Language Models (LLMs) through APIs is a core skill for modern developers. However, these external services are not always reliable. You might encounter temporary network hiccups, rate limits, or even complete..." />
+  <meta name="description" content="Building applications with Large Language Models often feels like magic, but the reality of production environments is less than perfect. When you connect your Python script to an API like OpenAI or Anthropic, you are relying on a network..." />
   <meta property="og:title" content="Calling LLM APIs from Python with retries and fallbacks" />
-  <meta property="og:description" content="Interacting with Large Language Models (LLMs) through APIs is a core skill for modern developers. However, these external services are not always reliable. You might encounter temporary network hiccups, rate limits, or even complete..." />
+  <meta property="og:description" content="Building applications with Large Language Models often feels like magic, but the reality of production environments is less than perfect. When you connect your Python script to an API like OpenAI or Anthropic, you are relying on a network..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,61 +27,61 @@
       <p class="pill">LLM APIs</p>
       <h1>Calling LLM APIs from Python with retries and fallbacks</h1>
       <div class="article-meta">
-        <span>Published: Aug 31, 2026</span>
+        <span>Published: Dec 16, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">Interacting with Large Language Models (LLMs) through APIs is a core skill for modern developers. However, these external services are not always reliable. You might encounter temporary network hiccups, rate limits, or even complete...</p>
+      <p class="article-lead">Building applications with Large Language Models often feels like magic, but the reality of production environments is less than perfect. When you connect your Python script to an API like OpenAI or Anthropic, you are relying on a network...</p>
       <div class="article-body">
-      <p>Interacting with Large Language Models (LLMs) through APIs is a core skill for modern developers. However, these external services are not always reliable. You might encounter temporary network hiccups, rate limits, or even complete service outages. Building a production-ready application requires a strategy to handle these hiccups gracefully so your users do not see a system error every time a server blinks.</p>
+      <p>Building applications with Large Language Models often feels like magic, but the reality of production environments is less than perfect. When you connect your Python script to an API like OpenAI or Anthropic, you are relying on a network connection and a remote server that might be overloaded. If the server is busy or your internet hiccups, your code will crash unless you have a strategy to handle these interruptions gracefully.</p>
 <h2>Why it matters</h2>
-<p>Reliable code is the difference between a prototype and a product. Implementing retries ensures that brief connection issues or rate limit triggers are resolved automatically without failing the entire request. Fallbacks go a step further by switching to a different model or provider if the primary one remains unavailable. This strategy maintains uptime, provides a smoother user experience, and allows you to use more accessible models as backups for premium ones during peak traffic.</p>
+<p>Reliability is the difference between a prototype and a production-ready application. LLM APIs frequently return errors such as rate limits (sending too many requests too fast) or temporary server overloads. Without retries, a single failed request stops your entire workflow. Fallbacks take this a step further by providing a &quot;Plan B,&quot; such as switching to a smaller, faster model if your primary model is unavailable. Together, these techniques ensure your application remains functional even when the underlying service is struggling.</p>
 <h2>Step-by-step walkthrough</h2>
-<p>Building a resilient LLM call involves two main layers: a retry loop for temporary errors and a fallback mechanism for permanent failures.</p>
-<h3>1. Setting up the Retry Logic</h3>
-<p>Instead of writing complex loops manually, the Python library <code>tenacity</code> is the industry standard for handling retries. It allows you to define how many times to try and how long to wait between attempts.</p>
+<p>To implement these patterns effectively, we will use the <code>openai</code> library for the API calls and a popular library called <code>tenacity</code> for handling retries.</p>
+<h3>1. Set up your environment</h3>
+<p>First, install the necessary libraries using pip:</p>
+<div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-bash">
+pip install openai tenacity
+</code></pre></div>
+<h3>2. Implement Retries with Exponential Backoff</h3>
+<p>Retrying immediately after a failure often leads to more failures. Instead, we use &quot;exponential backoff,&quot; which means waiting longer and longer between each attempt.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-from tenacity import retry, stop_after_attempt, wait_random_exponential
 import openai
+from tenacity import retry, wait_random_exponential, stop_after_attempt
 
-# This decorator tells Python to retry the function if it fails
+client = openai.OpenAI(api_key=&quot;your_api_key_here&quot;)
+
 @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(3))
-def call_primary_llm(prompt):
-    client = openai.OpenAI(api_key=&quot;YOUR_KEY&quot;)
-    response = client.chat.completions.create(
-        model=&quot;gpt-4o&quot;,
+def call_llm_with_retry(prompt):
+    return client.chat.completions.create(
+        model=&quot;gpt-4&quot;,
         messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}]
     )
-    return response.choices[0].message.content
 </code></pre></div>
-<h3>2. Implementing the Fallback</h3>
-<p>If the primary model fails after all retry attempts, we use a <code>try-except</code> block to catch the error and route the request to a secondary model (the fallback).</p>
+<p>In this example, <code>@retry</code> tells Python to try the function again if it fails. The <code>wait_random_exponential</code> setting prevents &quot;thundering herds&quot; by adding a bit of randomness to the wait time, while <code>stop_after_attempt(3)</code> ensures we don&#x27;t loop forever.</p>
+<h3>3. Adding Fallback Logic</h3>
+<p>A fallback is your safety net. If GPT-4 is down or too expensive for a specific task, you can catch the error and try a different model like GPT-3.5 or a local model.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-def get_completion_resilient(prompt):
+def get_completion(prompt):
     try:
-        # Try the premium model first with retries
-        return call_primary_llm(prompt)
+        # Primary attempt with high-end model
+        return call_llm_with_retry(prompt)
     except Exception as e:
         print(f&quot;Primary model failed: {e}. Switching to fallback...&quot;)
-        # Use a cheaper or different model as a backup
-        client = openai.OpenAI(api_key=&quot;YOUR_KEY&quot;)
-        response = client.chat.completions.create(
+        # Fallback to a different model
+        return client.chat.completions.create(
             model=&quot;gpt-3.5-turbo&quot;,
             messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}]
         )
-        return response.choices[0].message.content
 </code></pre></div>
-<h3>3. Using Different Providers</h3>
-<p>To be truly resilient, your fallback should ideally point to a different company (e.g., Anthropic or Google Gemini) in case the entire primary provider goes down.</p>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong>Retrying on logic errors:</strong> Do not retry if the error is a &quot;400 Bad Request&quot; (like a typo in your prompt). Retries only help with &quot;500&quot; series server errors or &quot;429&quot; Rate Limit errors.</li>
-<li><strong>Infinite loops:</strong> Always set a <code>stop_after_attempt</code> limit. Retrying forever will result in massive API bills and a frozen application.</li>
-<li><strong>Leaking API keys:</strong> Beginners often hardcode keys in the script. Always use environment variables or a <code>.env</code> file.</li>
-<li><strong>Ignoring latency:</strong> Every retry adds time to the user&#x27;s wait. If your app needs to be fast, keep the retry count low (2 or 3 attempts).</li>
+<li><strong>Retrying on 400-level errors:</strong> Do not retry if the error is a &quot;401 Unauthorized&quot; (wrong API key) or &quot;400 Bad Request&quot; (bad prompt). These are permanent errors that won&#x27;t fix themselves with time.</li>
+<li><strong>Ignoring timeouts:</strong> If the API hangs without returning an error, your code might sit forever. Always set a <code>timeout</code> parameter in your API call.</li>
+<li><strong>Infinite loops:</strong> Never set retries to infinite. If the service is truly down, you want your code to eventually stop and log a proper error.</li>
 </ul>
 <h2>One practice task</h2>
-<p>Create a Python function that attempts to summarize a short paragraph using a &quot;Premium&quot; model. If the API returns a rate limit error, the function should wait and try again. If it fails three times, it should return the summary from a &quot;Basic&quot; model instead. To simulate a failure for testing, try using an invalid model name in your primary function.</p>
+<p>Create a script that attempts to summarize a paragraph of text. Implement a retry strategy that waits at least 2 seconds between attempts and stops after 5 tries. As an extra challenge, add a fallback that returns a hardcoded string like &quot;Service temporarily unavailable&quot; if all 5 attempts fail, rather than letting the script crash.</p>
       </div>
       <footer class="article-footer">
         <a class="link-button" href="/de_coded_data_engineering/index.html">Explore more tutorials &rarr;</a>
