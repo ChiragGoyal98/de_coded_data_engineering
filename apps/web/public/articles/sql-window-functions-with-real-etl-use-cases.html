@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SQL Window Functions with Real ETL Use Cases | DE-Coded Lab</title>
-  <meta name="description" content="SQL window functions are a powerful category of analytical tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. Unlike standard aggregate functions, which group multiple rows..." />
+  <meta name="description" content="SQL window functions are powerful tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. While traditional aggregate functions like SUM or AVG condense multiple rows into a..." />
   <meta property="og:title" content="SQL Window Functions with Real ETL Use Cases" />
-  <meta property="og:description" content="SQL window functions are a powerful category of analytical tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. Unlike standard aggregate functions, which group multiple rows..." />
+  <meta property="og:description" content="SQL window functions are powerful tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. While traditional aggregate functions like SUM or AVG condense multiple rows into a..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -31,50 +31,52 @@
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">SQL window functions are a powerful category of analytical tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. Unlike standard aggregate functions, which group multiple rows...</p>
+      <p class="article-lead">SQL window functions are powerful tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. While traditional aggregate functions like SUM or AVG condense multiple rows into a...</p>
       <div class="article-body">
-      <p>SQL window functions are a powerful category of analytical tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. Unlike standard aggregate functions, which group multiple rows into a single output row, window functions keep the individual rows intact while appending the result of the calculation to each record. This makes them indispensable for data engineering tasks where you need to preserve the original data structure while adding contextual insights.</p>
-<h2>Why it Matters</h2>
-<p>In ETL (Extract, Transform, Load) processes, window functions solve complex logic that would otherwise require multiple expensive joins or nested subqueries. They are essential for:</p>
+      <p>SQL window functions are powerful tools that allow you to perform calculations across a set of table rows that are somehow related to the current row. While traditional aggregate functions like SUM or AVG condense multiple rows into a single result, window functions perform the math without losing the individual row details. This makes them indispensable for data engineers who need to transform data while maintaining the granularity of the original dataset.</p>
+<h2>Why Window Functions Matter in ETL</h2>
+<p>In Extract, Transform, Load (ETL) pipelines, we often deal with raw data that needs cleaning, enrichment, or complex sequencing. Window functions solve problems that are otherwise difficult or computationally expensive to handle with standard JOINs or GROUP BY clauses.</p>
 <ul>
-<li><strong>Deduplication:</strong> Identifying and removing duplicate records by keeping only the most recent entry.</li>
-<li><strong>Trend Analysis:</strong> Calculating month-over-month growth or running totals for financial dashboards.</li>
-<li><strong>Data Quality:</strong> Identifying gaps in sequential data, such as missing invoice numbers or timestamp overlaps.</li>
-<li><strong>Efficiency:</strong> Processing transformations in a single pass over the data, which reduces the computational load on your data warehouse.</li>
+<li>Data Deduplication: Identifying the latest record for a specific ID when multiple versions exist.</li>
+<li>Running Totals: Calculating cumulative revenue or inventory levels over time.</li>
+<li>Ranking and Percentiles: Sorting records within specific categories, like finding the top three products per region.</li>
+<li>Delta Calculations: Comparing a current record&#x27;s value against a previous or subsequent record (e.g., month-over-month growth).</li>
 </ul>
 <h2>Step-by-Step Walkthrough</h2>
-<p>To master window functions, you need to understand the structure of the <code>OVER()</code> clause, which defines the &quot;window&quot; of data the function looks at.</p>
-<h3>1. The PARTITION BY Clause</h3>
-<p>This acts like a grouping mechanism. It divides the result set into partitions. The function is applied to each partition separately. For example, if you partition by <code>store_id</code>, the calculation starts over for every new store.</p>
-<h3>2. The ORDER BY Clause</h3>
-<p>This defines the logical order of the rows within each partition. It is crucial for functions that rely on sequence, such as ranking or calculating running totals.</p>
-<h3>3. Common ETL Use Case: Deduplication</h3>
-<p>One of the most frequent tasks in ETL is handling duplicate records. Imagine a table where a user has updated their profile multiple times, and you only want the latest version. You can use <code>ROW_NUMBER()</code> to assign a unique index to each update, ordered by the timestamp.</p>
+<p>To master window functions, you must understand the syntax structure, which revolves around the <code>OVER()</code> clause.</p>
+<h3>1. The OVER() Clause</h3>
+<p>The <code>OVER()</code> clause is the signal to SQL that you are using a window function. If you leave the parentheses empty, the calculation is applied to the entire result set as one single &quot;window.&quot;</p>
+<h3>2. PARTITION BY</h3>
+<p>This acts like a <code>GROUP BY</code> but within the window. It divides the rows into logical buckets. For example, if you partition by <code>customer_id</code>, the calculation (like a sum or a count) starts fresh for every new customer.</p>
+<h3>3. ORDER BY</h3>
+<p>This determines the sequence of rows within each partition. This is crucial for functions that depend on order, such as calculating a running total or assigning a row number based on time.</p>
+<h3>Real ETL Example: Deduplicating Records</h3>
+<p>Imagine an ETL pipeline receiving a stream of user updates. Often, you only want to load the most recent record for each user into your final production table.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-sql">
 SELECT 
     user_id, 
     email, 
-    updated_at,
-    ROW_NUMBER() OVER (
-        PARTITION BY user_id 
-        ORDER BY updated_at DESC
-    ) as rank_id
-FROM staging_users
+    updated_at
+FROM (
+    SELECT 
+        user_id, 
+        email, 
+        updated_at,
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY updated_at DESC) as latest_rank
+    FROM raw_user_data
+) ranked_data
+WHERE latest_rank = 1;
 </code></pre></div>
-<p>In this example, the record with <code>rank_id = 1</code> is the most recent update for that specific user. You can then wrap this in a subquery to filter only for rows where the rank is 1.</p>
-<h3>4. Navigation Functions: LAG and LEAD</h3>
-<p>In ETL pipelines, you often need to compare the current row to the previous row. <code>LAG()</code> fetches data from a previous row, while <code>LEAD()</code> looks forward. This is perfect for calculating the time difference between two events in a user session.</p>
+<p>In this example, <code>PARTITION BY user_id</code> groups all updates for the same person together. <code>ORDER BY updated_at DESC</code> ensures the most recent update is labeled as number 1.</p>
 <h2>Common Mistakes</h2>
 <ul>
-<li><strong>Confusing GROUP BY with PARTITION BY:</strong> Remember that <code>GROUP BY</code> collapses your rows into a summary. <code>PARTITION BY</code> performs the calculation but leaves all original rows visible.</li>
-<li><strong>Forgetting the ORDER BY:</strong> For functions like <code>ROW_NUMBER()</code> or <code>RANK()</code>, forgetting to specify an order will result in non-deterministic (random) results.</li>
-<li><strong>Performance Overload:</strong> While efficient, applying window functions to millions of rows without a <code>PARTITION BY</code> can be slow, as the database has to sort the entire dataset in memory.</li>
-<li><strong>Null Handling:</strong> Functions like <code>LAG()</code> will return <code>NULL</code> for the first row in a partition because there is no &quot;previous&quot; row. Always plan for how your ETL logic should handle these empty values.</li>
+<li>Forgetting the ORDER BY: Functions like <code>ROW_NUMBER()</code> or <code>RANK()</code> require an order to work predictably. Without it, the results are non-deterministic, meaning they might change every time you run the query.</li>
+<li>Confusing RANK() and DENSE_RANK(): <code>RANK()</code> will skip numbers if there is a tie (e.g., 1, 2, 2, 4). <code>DENSE_RANK()</code> does not skip numbers (e.g., 1, 2, 2, 3). Choosing the wrong one can lead to &quot;missing&quot; rows in your ETL logic.</li>
+<li>Performance Overhead: Window functions can be resource-heavy. If you are partitioning by a column that is not indexed or handling billions of rows, ensure your warehouse has the necessary compute power.</li>
 </ul>
 <h2>Practice Task</h2>
-<p>Imagine you have a table called <code>monthly_sales</code> with three columns: <code>region</code>, <code>month</code>, and <code>revenue</code>. </p>
-<p><strong>The Task:</strong> Write a SQL query that calculates a running total of revenue for each region, ordered chronologically by month.</p>
-<p><em>Hint: You will need to use the <code>SUM()</code> function followed by an <code>OVER()</code> clause that partitions by region and orders by month.</em></p>
+<p>Suppose you have a table named <code>store_sales</code> with the columns: <code>sale_date</code>, <code>category</code>, and <code>revenue</code>. </p>
+<p><strong>Task:</strong> Write a query that calculates a running total of <code>revenue</code> for each <code>category</code>, ordered by <code>sale_date</code>. This is a common requirement for building financial dashboards in an ETL process.</p>
       </div>
       <footer class="article-footer">
         <a class="link-button" href="/de_coded_data_engineering/index.html">Explore more tutorials &rarr;</a>
