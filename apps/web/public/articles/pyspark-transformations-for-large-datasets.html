@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PySpark Transformations for Large Datasets | DE-Coded Lab</title>
-  <meta name="description" content="PySpark is the Python API for Apache Spark, a powerful engine designed to process massive amounts of data across multiple computers. When working with datasets that are too large for a single machine&#x27;s memory, traditional tools like Excel..." />
+  <meta name="description" content="When dealing with datasets that reach into the millions or billions of rows, traditional Python libraries like Pandas often struggle because they try to load all the information into a single computer&#x27;s memory. PySpark solves this by..." />
   <meta property="og:title" content="PySpark Transformations for Large Datasets" />
-  <meta property="og:description" content="PySpark is the Python API for Apache Spark, a powerful engine designed to process massive amounts of data across multiple computers. When working with datasets that are too large for a single machine&#x27;s memory, traditional tools like Excel..." />
+  <meta property="og:description" content="When dealing with datasets that reach into the millions or billions of rows, traditional Python libraries like Pandas often struggle because they try to load all the information into a single computer&#x27;s memory. PySpark solves this by..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,64 +27,71 @@
       <p class="pill">Programming Basics</p>
       <h1>PySpark Transformations for Large Datasets</h1>
       <div class="article-meta">
-        <span>Published: Dec 20, 2026</span>
+        <span>Published: Dec 21, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">PySpark is the Python API for Apache Spark, a powerful engine designed to process massive amounts of data across multiple computers. When working with datasets that are too large for a single machine&#x27;s memory, traditional tools like Excel...</p>
+      <p class="article-lead">When dealing with datasets that reach into the millions or billions of rows, traditional Python libraries like Pandas often struggle because they try to load all the information into a single computer&#x27;s memory. PySpark solves this by...</p>
       <div class="article-body">
-      <p>PySpark is the Python API for Apache Spark, a powerful engine designed to process massive amounts of data across multiple computers. When working with datasets that are too large for a single machine&#x27;s memory, traditional tools like Excel or standard Python libraries can struggle. This is where transformations come in. They allow you to define a sequence of operations to clean, filter, and modify your data without actually executing them immediately. By building this plan, you can manipulate billions of rows of data with relatively simple code.</p>
-<h2>Why it matters</h2>
-<p>In standard Python programming, every time you write a line of code, the computer executes it instantly. If you have a 50GB file and try to filter it using basic Python, your computer might run out of memory and crash. </p>
-<p>PySpark handles this differently through a concept called Lazy Evaluation. When you apply a transformation, Spark doesn&#x27;t actually touch the data. Instead, it records the instruction in a &quot;Directed Acyclic Graph&quot; (DAG). It only performs the work when you specifically ask for a result (an Action). This matters because it allows Spark to optimize your instructions. For example, if you filter a list and then select only two columns, Spark is smart enough to only read those two columns from the source, saving massive amounts of time and processing power.</p>
-<h2>Step-by-step walkthrough</h2>
-<p>Transformations are generally divided into two types: Narrow and Wide. Understanding the difference is key to writing efficient code.</p>
-<h3>1. Narrow Transformations</h3>
-<p>Narrow transformations are operations where each input partition contributes to exactly one output partition. In simple terms, the data stays in its place, and the computer doesn&#x27;t need to talk to other computers in the cluster to finish the task.</p>
+      <p>When dealing with datasets that reach into the millions or billions of rows, traditional Python libraries like Pandas often struggle because they try to load all the information into a single computer&#x27;s memory. PySpark solves this by distributing data across a cluster of machines. The way we manipulate this distributed data is through a concept called transformations. These are essentially instructions that tell Spark how to change, filter, or reorganize your data to get the results you need.</p>
+<h2>Why it Matters</h2>
+<p>Understanding transformations is the key to writing efficient big data applications. Unlike standard programming where a line of code executes immediately, PySpark uses a concept called &quot;Lazy Evaluation.&quot; This means that when you tell Spark to filter a dataset, it doesn&#x27;t actually do it right away. Instead, it records the request in a plan.</p>
+<p>This approach matters because it allows Spark to look at your entire set of instructions and optimize them. For example, if you ask Spark to filter for a specific city and then select only two columns, Spark is smart enough to filter the rows first so it doesn&#x27;t waste time processing columns you don&#x27;t need. This saves massive amounts of memory and processing power.</p>
+<h2>Step-by-Step Walkthrough</h2>
+<p>To master PySpark, you need to distinguish between two main types of transformations.</p>
+<h3>Narrow Transformations</h3>
+<p>Narrow transformations are operations where each input partition contributes to exactly one output partition. These are fast because Spark doesn&#x27;t need to move data between different computers in the cluster.</p>
 <ul>
-<li><code>filter()</code>: Keeps rows that meet a specific condition.</li>
-<li><code>select()</code>: Picks specific columns to work with.</li>
-<li><code>withColumn()</code>: Creates a new column or updates an existing one.</li>
+<li><code>filter()</code>: Removes rows based on a condition.</li>
+<li><code>select()</code>: Chooses specific columns.</li>
+<li><code>map()</code>: Applies a function to every individual row.</li>
 </ul>
-<h3>2. Wide Transformations</h3>
-<p>Wide transformations (also known as &quot;shuffles&quot;) occur when data from multiple partitions needs to be combined. This is more &quot;expensive&quot; because it requires moving data across the network between different machines.</p>
+<h3>Wide Transformations</h3>
+<p>Wide transformations (often called &quot;shuffles&quot;) occur when data from many partitions needs to be combined to produce a result. These are more &quot;expensive&quot; in terms of performance because data must be moved across the network between machines.</p>
 <ul>
-<li><code>groupBy()</code>: Aggregates data based on a specific key.</li>
-<li><code>distinct()</code>: Removes duplicate rows.</li>
+<li><code>groupBy()</code>: Aggregates data based on a key (like finding the average price per category).</li>
 <li><code>orderBy()</code>: Sorts the entire dataset.</li>
+<li><code>distinct()</code>: Removes duplicate rows across the whole dataset.</li>
 </ul>
-<h3>Code Example: Filtering and Grouping</h3>
-<p>Here is how you would use these transformations to process a large sales dataset:</p>
+<h3>The Transformation Workflow</h3>
+<p>The general flow of a PySpark job looks like this:</p>
+<ul>
+<li>Load the data into a DataFrame.</li>
+<li>Apply a series of transformations (creating the plan).</li>
+<li>Call an &quot;Action&quot; (like <code>show()</code> or <code>save()</code>) to trigger the actual calculation.</li>
+</ul>
+<h3>Code Example</h3>
+<p>Here is a simple example showing how transformations are chained together before an action is called:</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
 from pyspark.sql import SparkSession
 
-# Initialize Spark
-spark = SparkSession.builder.appName(&quot;DE-CodedLabTutorial&quot;).getOrCreate()
+spark = SparkSession.builder.appName(&quot;TransformationBasics&quot;).getOrCreate()
 
-# Load a dataset (Assume &#x27;sales_data.csv&#x27; is a massive file)
-df = spark.read.csv(&quot;sales_data.csv&quot;, header=True, inferSchema=True)
+# Sample data: User records
+data = [(&quot;Alice&quot;, &quot;Sales&quot;, 3000), (&quot;Bob&quot;, &quot;Sales&quot;, 4500), (&quot;Charlie&quot;, &quot;IT&quot;, 5000)]
+df = spark.createDataFrame(data, [&quot;Name&quot;, &quot;Dept&quot;, &quot;Salary&quot;])
 
-# Chain transformations
-# 1. Filter for sales greater than 100
-# 2. Select only Category and Price
-# 3. Group by Category and sum the prices
-result_df = df.filter(df.Price &gt; 100) \
-              .select(&quot;Category&quot;, &quot;Price&quot;) \
-              .groupBy(&quot;Category&quot;) \
-              .sum(&quot;Price&quot;)
+# Transformation 1: Filter for Sales department
+# Transformation 2: Group by Dept and sum Salary
+transformed_df = df.filter(df.Dept == &quot;Sales&quot;).groupBy(&quot;Dept&quot;).sum(&quot;Salary&quot;)
 
-# Note: Nothing has happened yet until we call an Action like .show()
-result_df.show()
+# Action: This triggers the computation and shows the result
+transformed_df.show()
 </code></pre></div>
-<h2>Common mistakes</h2>
+<h2>Common Mistakes</h2>
 <ul>
-<li><strong>Using collect() on large datasets</strong>: The <code>.collect()</code> command sends every single row of data from the entire cluster to your local machine. If your dataset is huge, this will instantly crash your program. Use <code>.take(n)</code> or <code>.limit(n)</code> to view a small sample instead.</li>
-<li><strong>Forgetting transformations are lazy</strong>: Beginners often get confused when their code runs instantly but doesn&#x27;t produce an error until five minutes later when they try to save the file. This happens because Spark only checks for errors in the data once an Action is triggered.</li>
-<li><strong>Unnecessary shuffling</strong>: Using wide transformations like <code>groupBy</code> too early in your script can slow down your pipeline. Try to <code>filter</code> out as much data as possible using narrow transformations before you perform a shuffle.</li>
+<li><strong>Calling Actions too early:</strong> Beginners often call <code>.show()</code> or <code>.count()</code> after every single line. Since these are actions, they force Spark to execute the plan immediately, which stops Spark from optimizing the entire workflow.</li>
+<li><strong>Ignoring Data Skew:</strong> If you use a wide transformation like <code>groupBy</code> on a column where 90% of the values are the same, one computer in your cluster will do all the work while the others sit idle.</li>
+<li><strong>Using .collect() on large data:</strong> The <code>.collect()</code> action pulls all the data from the cluster into your local machine&#x27;s memory. If your dataset is 100GB and your laptop has 8GB of RAM, your program will crash.</li>
 </ul>
-<h2>One practice task</h2>
-<p>To practice your skills, imagine you have a dataset of &quot;User Logs&quot; with columns <code>user_id</code>, <code>action</code> (e.g., &#x27;login&#x27;, &#x27;logout&#x27;, &#x27;click&#x27;), and <code>timestamp</code>. </p>
-<p><strong>The Task:</strong> Write a PySpark script that filters the data to include only &#x27;click&#x27; actions, then creates a new column called <code>is_active</code> that defaults to the boolean value <code>True</code>, and finally counts how many clicks exist per <code>user_id</code>.</p>
+<h2>Practice Task</h2>
+<p>Imagine you have a dataset of &quot;Website Logs&quot; with columns: <code>user_id</code>, <code>timestamp</code>, <code>page_visited</code>, and <code>time_spent_seconds</code>. </p>
+<p>Write a mental or code-based plan to find the total time spent on the site by each user, but only for users who visited the &quot;Checkout&quot; page. </p>
+<ul>
+<li>Which transformation would you use to find only the &quot;Checkout&quot; visits?</li>
+<li>Which transformation would you use to combine the time spent for each individual user?</li>
+<li>Which action would you use to save the final result to a file?</li>
+</ul>
       </div>
       <footer class="article-footer">
         <a class="link-button" href="/de_coded_data_engineering/index.html">Explore more tutorials &rarr;</a>
