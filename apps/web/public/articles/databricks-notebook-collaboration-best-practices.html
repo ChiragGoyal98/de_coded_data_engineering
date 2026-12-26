@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Databricks notebook collaboration best practices | DE-Coded Lab</title>
-  <meta name="description" content="Databricks notebooks provide a powerful environment for data teams to build pipelines, perform analysis, and train models. However, because these notebooks are live, shared documents, working on them with a team can be chaotic without a..." />
+  <meta name="description" content="In a modern data environment, working in isolation is a rarity. Databricks provides a powerful web-based interface that allows multiple data engineers and scientists to work on the same logic simultaneously. However, without a clear set of..." />
   <meta property="og:title" content="Databricks notebook collaboration best practices" />
-  <meta property="og:description" content="Databricks notebooks provide a powerful environment for data teams to build pipelines, perform analysis, and train models. However, because these notebooks are live, shared documents, working on them with a team can be chaotic without a..." />
+  <meta property="og:description" content="In a modern data environment, working in isolation is a rarity. Databricks provides a powerful web-based interface that allows multiple data engineers and scientists to work on the same logic simultaneously. However, without a clear set of..." />
   <meta property="og:type" content="article" />
   <link rel="stylesheet" href="/de_coded_data_engineering/styles.css" />
 </head>
@@ -27,61 +27,66 @@
       <p class="pill">Databricks</p>
       <h1>Databricks notebook collaboration best practices</h1>
       <div class="article-meta">
-        <span>Published: Dec 17, 2026</span>
+        <span>Published: Dec 26, 2026</span>
         <span aria-hidden="true">&bull;</span>
         <span>3 min read</span>
       </div>
-      <p class="article-lead">Databricks notebooks provide a powerful environment for data teams to build pipelines, perform analysis, and train models. However, because these notebooks are live, shared documents, working on them with a team can be chaotic without a...</p>
+      <p class="article-lead">In a modern data environment, working in isolation is a rarity. Databricks provides a powerful web-based interface that allows multiple data engineers and scientists to work on the same logic simultaneously. However, without a clear set of...</p>
       <div class="article-body">
-      <p>Databricks notebooks provide a powerful environment for data teams to build pipelines, perform analysis, and train models. However, because these notebooks are live, shared documents, working on them with a team can be chaotic without a structured approach. Learning how to manage shared access, version control, and code organization is essential for any aspiring data engineer.</p>
+      <p>In a modern data environment, working in isolation is a rarity. Databricks provides a powerful web-based interface that allows multiple data engineers and scientists to work on the same logic simultaneously. However, without a clear set of standards, this real-time collaboration can quickly lead to overwritten code, confusing version histories, and broken production pipelines. Establishing a workflow early on ensures that your team remains productive rather than spending hours untangling conflicting changes.</p>
 <h2>Why it matters</h2>
-<p>Collaboration is the backbone of modern data engineering. When multiple engineers work on the same project, poor communication leads to overwritten code, broken dependencies, and &quot;code silos&quot; where only one person understands how a notebook works. By following best practices, teams can ensure code quality through peer reviews, maintain a clear history of changes via Git, and reduce the time spent debugging errors caused by conflicting updates. High-quality collaboration transforms a series of individual scripts into a robust, enterprise-grade data platform.</p>
+<p>Effective collaboration in Databricks is the bridge between a messy sandbox and a professional data platform. When teams follow best practices, they reduce the risk of &quot;code collisions&quot; where one person&#x27;s changes accidentally delete another&#x27;s. It also ensures reproducibility; a colleague should be able to run your notebook six months from now and get the exact same results. Furthermore, proper collaboration habits make the transition from development to production much smoother by integrating with standard software engineering tools like Git.</p>
 <h2>Step-by-step walkthrough</h2>
-<h3>1. Leverage Databricks Repos for Git Integration</h3>
-<p>The most important practice is moving away from standalone workspace notebooks and using Databricks Repos. This allows you to sync your notebooks with a Git provider like GitHub, GitLab, or Azure DevOps.</p>
+<h3>1. Leverage Databricks Git Folders (Repos)</h3>
+<p>The most important practice for any team is moving away from standalone workspace notebooks and using Databricks Git Folders. This allows you to sync your notebooks with a remote repository like GitHub or GitLab.</p>
 <ul>
-<li>Create a new &quot;Repo&quot; in the Databricks sidebar.</li>
-<li>Connect it to your remote repository.</li>
-<li>Use branches for individual features or bug fixes. This prevents your changes from affecting the &quot;Main&quot; production branch until they are reviewed and merged.</li>
+<li>Create a new Git Folder in the &quot;Repos&quot; section of your workspace.</li>
+<li>Create a feature branch for your specific task.</li>
+<li>Commit and push changes frequently with descriptive messages.</li>
+<li>Use Pull Requests (PRs) for code reviews before merging into the main branch.</li>
 </ul>
-<h3>2. Use Real-Time Co-authoring Wisely</h3>
-<p>Databricks allows multiple users to be in the same notebook simultaneously. You can see your teammates&#x27; cursors as they type. While this is great for pair programming, it can be distracting for independent work.</p>
+<h3>2. Use Workspace Folders Strategically</h3>
+<p>Avoid cluttering the &quot;Shared&quot; folder. Instead, use a structured hierarchy:</p>
 <ul>
-<li>Use the &quot;Comments&quot; feature (the speech bubble icon on the right) to leave feedback on specific cells.</li>
-<li>If you need to make significant experimental changes without disturbing others, clone the notebook or work in a separate branch in Repos.</li>
+<li><strong>Users Folder:</strong> For personal drafting and &quot;scratchpad&quot; work that isn&#x27;t ready for the team.</li>
+<li><strong>Project Folders:</strong> Dedicated folders for specific initiatives, restricted to the relevant team members.</li>
+<li><strong>Archive:</strong> A place to move deprecated notebooks instead of deleting them immediately.</li>
 </ul>
-<h3>3. Modularize with %run and Widgets</h3>
-<p>Instead of building massive notebooks that are thousands of lines long, break your logic into smaller, reusable pieces.</p>
-<ul>
-<li>Use <code>%run ./ConfigurationNotebook</code> to pull in shared variables or helper functions.</li>
-<li>Use Databricks Widgets to parameterize your notebooks, making them dynamic for different team members.</li>
-</ul>
+<h3>3. Implement Notebook Parametrization</h3>
+<p>To prevent team members from manually changing variables (like dates or file paths) within the code cells, use Databricks Widgets. This allows users to input values via a UI at the top of the notebook.</p>
 <div class="code-container"><button class="copy-button" onclick="copyCode(this)">Copy</button><pre><code class="language-python">
-# Example: Using a widget to allow team members to switch data environments
-dbutils.widgets.dropdown(&quot;environment&quot;, &quot;dev&quot;, [&quot;dev&quot;, &quot;staging&quot;, &quot;prod&quot;])
-env = dbutils.widgets.get(&quot;environment&quot;)
+# Create a dropdown widget for selecting a department
+dbutils.widgets.dropdown(&quot;department&quot;, &quot;Sales&quot;, [&quot;Sales&quot;, &quot;Engineering&quot;, &quot;Marketing&quot;])
 
-# Use the variable to define paths dynamically
-raw_data_path = f&quot;/mnt/data/{env}/raw_files/&quot;
-print(f&quot;Loading data from: {raw_data_path}&quot;)
+# Access the selected value in your code
+selected_dept = dbutils.widgets.get(&quot;department&quot;)
+
+print(f&quot;Generating report for: {selected_dept}&quot;)
 </code></pre></div>
-<h3>4. Documentation through Markdown</h3>
-<p>A collaborative notebook should tell a story. Use Markdown cells to explain <em>why</em> a calculation is being done, not just <em>what</em> the code does. Use <code>##</code> and <code>###</code> headers to create an automatic Table of Contents, which helps teammates navigate large notebooks quickly.</p>
+<h3>4. Use Comments and Documentation</h3>
+<p>Databricks supports Markdown in cells. Use this to explain &quot;why&quot; a certain logic is used, not just &quot;what&quot; the code does. Additionally, use the built-in &quot;Comments&quot; feature (the speech bubble icon on the right sidebar) to leave feedback for teammates directly on specific lines of code without altering the code itself.</p>
+<h3>5. Manage Permissions (ACLs)</h3>
+<p>Not everyone needs &quot;Can Manage&quot; access. Follow the principle of least privilege:</p>
+<ul>
+<li><strong>Run:</strong> For stakeholders who only need to execute the notebook.</li>
+<li><strong>Edit:</strong> For active contributors.</li>
+<li><strong>Manage:</strong> Reserved for team leads or platform admins to control permissions and folder structures.</li>
+</ul>
 <h2>Common mistakes</h2>
 <ul>
-<li><strong>Hardcoding Paths:</strong> Never hardcode personal file paths (e.g., <code>/Users/yourname/data.csv</code>). Always use relative paths or parameters so the notebook works for everyone on the team.</li>
-<li><strong>Neglecting the Revision History:</strong> Beginners often forget that Databricks saves a version history automatically. If you accidentally delete a cell, click &quot;Revision History&quot; at the top right to restore it.</li>
-<li><strong>Leaving &quot;Ghost&quot; Variables:</strong> When collaborating, ensure you use <code>dbutils.library.restartPython()</code> or clear the state frequently. Otherwise, your notebook might work because of a hidden variable you created an hour ago that your teammate doesn&#x27;t have.</li>
-<li><strong>Massive Notebooks:</strong> Avoid notebooks that perform ten different tasks. If a notebook handles ingestion, cleaning, transformation, and visualization, it is a nightmare to peer-review.</li>
+<li><strong>Hardcoding Credentials:</strong> Never type passwords or API keys directly into a notebook. Use Databricks Secret Scopes (<code>dbutils.secrets.get</code>) so that credentials remain hidden and secure during collaboration.</li>
+<li><strong>Directly Editing &quot;Main&quot; Branches:</strong> Working directly on the main branch in Git Folders leads to merge conflicts. Always use feature branches.</li>
+<li><strong>Ignoring Cluster Configurations:</strong> Collaborators often have different cluster permissions. Ensure your notebook doesn&#x27;t rely on libraries manually installed on a specific cluster; instead, use <code>%pip install</code> at the top of the notebook to ensure the environment is reproducible for everyone.</li>
+<li><strong>Leaving Large Data Outputs:</strong> Clear your cell outputs before committing to Git if they contain sensitive data or are excessively large, as this can bloat the notebook file size.</li>
 </ul>
 <h2>One practice task</h2>
-<p>To practice these skills, perform the following exercise with a colleague or in a test folder:</p>
+<p>To practice clean collaboration, try creating a &quot;Dynamic Filter&quot; notebook. </p>
 <ul>
-<li>Create a new notebook and add a text widget at the top labeled &quot;User_Name&quot;.</li>
-<li>Create a Markdown cell that describes a simple logic (e.g., &quot;This notebook calculates sales tax&quot;).</li>
-<li>Write a cell that uses the widget value to print a personalized message.</li>
-<li>Use the &quot;Comments&quot; button on the right side of your code cell to tag a teammate (or leave a note for yourself) asking for a code review.</li>
-<li>Open the &quot;Revision History&quot; and name your current version &quot;Initial Draft&quot; to see how version snapshots are saved.</li>
+<li>Create a new notebook in your personal folder. </li>
+<li>Add a text widget at the top named <code>environment</code> with a default value of <code>dev</code>. </li>
+<li>Add a Markdown cell explaining that this notebook filters data based on the environment. </li>
+<li>Write a small code block that prints a mock file path: <code>print(f&quot;s3://my-bucket/{dbutils.widgets.get(&#x27;environment&#x27;)}/data&quot;)</code>. </li>
+<li>Use the &quot;Comments&quot; feature on the right side to leave a note to an imaginary teammate asking them to review the path structure.</li>
 </ul>
       </div>
       <footer class="article-footer">
